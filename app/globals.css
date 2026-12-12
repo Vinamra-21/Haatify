@@ -192,7 +192,8 @@ img { max-width: 100%; display: block; }
 .seg label:has(input:focus-visible) { outline: 3px solid var(--brand); outline-offset: 2px; }
 .postwrap { width: min(760px, 100% - 32px); margin: 32px auto 64px; }
 .previews { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-.previews img { width: 84px; height: 66px; object-fit: cover; border-radius: var(--r-sm); border: 1px solid var(--line); }
+.preview-item { display: grid; justify-items: start; gap: 4px; }
+.previews img { width: 84px; height: 66px; object-fit: contain; background: var(--brand-soft); border-radius: var(--r-sm); border: 1px solid var(--line); }
 
 /* tables */
 .tbl { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; font-size: 14px; }

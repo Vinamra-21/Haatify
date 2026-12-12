@@ -29,7 +29,10 @@ export default async function Page() {
                   <td>{l.area}, {l.city}</td>
                   <td><span className={`tag ${l.status}`}>{l.status === "PENDING" ? "Awaiting approval" : l.status === "ACTIVE" ? "Live" : "Hidden"}</span></td>
                   <td>{timeAgo(l.createdAt)}</td>
-                  <td><form action={deleteListing.bind(null, l.id)}><button className="btn danger sm">Delete</button></form></td>
+                  <td><div className="acts">
+                    <Link href={`/my-listings/${l.id}/edit`} className="btn ghost sm">Edit</Link>
+                    <form action={deleteListing.bind(null, l.id)}><button className="btn danger sm">Delete</button></form>
+                  </div></td>
                 </tr>
               ))}
             </tbody>

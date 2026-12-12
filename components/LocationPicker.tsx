@@ -11,8 +11,14 @@ const LocationMapCanvas = dynamic(() => import("./LocationMapCanvas"), {
 
 export type ListingLocation = MapPoint & { state: string; city: string; area: string };
 
-export default function LocationPicker({ onSelect }: { onSelect: (location: ListingLocation) => void }) {
-  const [point, setPoint] = useState<MapPoint | null>(null);
+export default function LocationPicker({
+  onSelect,
+  initialPoint = null,
+}: {
+  onSelect: (location: ListingLocation) => void;
+  initialPoint?: MapPoint | null;
+}) {
+  const [point, setPoint] = useState<MapPoint | null>(initialPoint);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const lastLookup = useRef(0);
