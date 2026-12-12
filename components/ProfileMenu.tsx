@@ -41,6 +41,7 @@ export default function ProfileMenu({ user }: { user: ProfileUser | null }) {
               {user.role === "ADMIN" && <small>Administrator</small>}
             </div>
             <Link href="/account">Edit name</Link>
+            <Link href="/messages">Messages</Link>
             <Link href="/my-listings">My ads</Link>
             {user.role === "ADMIN" && <Link href="/admin">Admin panel</Link>}
             <LogoutButton />

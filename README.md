@@ -2,7 +2,7 @@
 
 Features: registration and login, post products or services with up to 5 photos, map/current-location picker with manual location fallback,
 category page, city page, city + category page, search with price and sort filters, listing page with approximate map and Call / WhatsApp / SMS
-contact, account display-name editing, "My ads", and an admin panel (approve, hide, delete).
+contact, listing-based in-app chat with an inbox, account display-name editing, "My ads", and an admin panel (approve, hide, delete).
 
 ## Run locally
 1. `npm install`
