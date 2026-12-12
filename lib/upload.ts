@@ -2,6 +2,7 @@ import { put } from "@vercel/blob";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import { randomUUID } from "crypto";
+import { PRIVATE_BLOB_PREFIX } from "./images";
 
 const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 export const MAX_IMAGES = 5;
@@ -19,16 +20,24 @@ export async function saveImage(file: File): Promise<string> {
   if (!ext) throw new Error("Only JPG, PNG or WebP images are allowed");
   if (file.size > MAX_BYTES) throw new Error("Each image must be under 5 MB");
   const name = `${randomUUID()}.${ext}`;
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
+  const hasBlobCredentials = Boolean(
+    process.env.BLOB_READ_WRITE_TOKEN ||
+    (process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN),
+  );
+  if (hasBlobCredentials) {
+    const access = process.env.BLOB_ACCESS;
+    if (access !== "private" && access !== "public") {
+      throw new ImageStorageError("Set BLOB_ACCESS to match the Blob store (private or public).");
+    }
     try {
-      const blob = await put(`listings/${name}`, file, { access: "public" });
-      return blob.url;
+      const blob = await put(`listings/${name}`, file, { access });
+      return access === "private" ? `${PRIVATE_BLOB_PREFIX}${blob.pathname}` : blob.url;
     } catch {
-      throw new ImageStorageError("Photo storage failed. Check that the Vercel Blob store is connected and BLOB_READ_WRITE_TOKEN is set for this deployment.");
+      throw new ImageStorageError("Photo storage failed. Check that BLOB_ACCESS matches the Blob store and that its credentials are connected to this deployment.");
     }
   }
   if (process.env.NODE_ENV === "production") {
-    throw new ImageStorageError("Photo uploads are not configured. Set BLOB_READ_WRITE_TOKEN for this deployment.");
+    throw new ImageStorageError("Photo uploads are not configured. Connect the Blob store to this deployment and confirm its credentials are available.");
   }
 
   const dir = path.join(process.cwd(), "public", "uploads");

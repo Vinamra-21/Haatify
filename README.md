@@ -15,11 +15,11 @@ The map uses OpenStreetMap tiles and reverse geocoding. Browser location access 
 
 ## Deploy on Vercel
 1. Push this folder to GitHub and import it in Vercel.
-2. Add env vars: `DATABASE_URL`, `AUTH_SECRET`, `ADMIN_EMAIL`, `REQUIRE_APPROVAL`.
-3. In Vercel > Storage, create a **Blob** store and connect it. Confirm `BLOB_READ_WRITE_TOKEN` is configured for the deployment environment (Production, Preview, or Development), then redeploy.
+2. Add env vars: `DATABASE_URL`, `AUTH_SECRET`, `ADMIN_EMAIL`, `REQUIRE_APPROVAL`, and `BLOB_ACCESS` matching the store's access mode.
+3. In Vercel > Storage, create a **Blob** store with private or public access and connect it. Set `BLOB_ACCESS` to the same mode. Vercel OIDC credentials work when the store is connected; a `BLOB_READ_WRITE_TOKEN` also works.
 4. Deploy. The build runs `prisma db push` to create the tables.
 
-If photo uploads fail on Vercel, check that the Blob store is connected to the project and that `BLOB_READ_WRITE_TOKEN` exists for the environment serving the deployment. Local filesystem photo storage is only used during development.
+If photo uploads fail on Vercel, check that the Blob store is connected to the project, that its credentials are available to the deployment, and that `BLOB_ACCESS` matches the store. Local filesystem photo storage is only used during development.
 
 ## Customise
 - Categories, locations: `lib/data.ts` (add states, cities and areas freely)

@@ -40,7 +40,7 @@ export default async function ListingPage({ params }: { params: { id: string } }
       )}
       <div className="detail">
         <div>
-          <Gallery images={l.images} name={l.name} icon={cat?.icon ?? "🛍️"} />
+          <Gallery listingId={l.id} images={l.images} name={l.name} icon={cat?.icon ?? "🛍️"} />
           <div className="panel" style={{ marginTop: 20 }}>
             <h2 style={{ fontSize: 20, marginBottom: 6 }}>Details</h2>
             <p className="desc">{l.detail}</p>
