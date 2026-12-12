@@ -9,7 +9,7 @@ contact, "My ads", and an admin panel (approve, hide, delete).
 2. Create a free PostgreSQL database (Neon, Supabase or Vercel Postgres). Copy `.env.example` to `.env` and fill it in.
 3. `npx prisma db push` then (optional) `npm run seed` for demo ads
 4. `npm run dev` and open http://localhost:3000
-5. Register with the email you set as `ADMIN_EMAIL` to get the admin panel at `/admin`.
+5. Register with the email you set as `ADMIN_EMAIL` to get the admin panel at `/admin`. If that account already exists, log out and back in after setting `ADMIN_EMAIL` to grant it admin access.
 
 ## Deploy on Vercel
 1. Push this folder to GitHub and import it in Vercel.

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
-import { createSession } from "@/lib/auth";
+import { createSession, isConfiguredAdmin } from "@/lib/auth";
 
 export async function POST(req: Request) {
   const b = await req.json().catch(() => ({}));
@@ -16,9 +16,8 @@ export async function POST(req: Request) {
   if (await prisma.user.findUnique({ where: { email } }))
     return NextResponse.json({ error: "An account with this email already exists. Log in instead." }, { status: 409 });
 
-  const isAdmin = !!process.env.ADMIN_EMAIL && process.env.ADMIN_EMAIL.toLowerCase() === email;
   const user = await prisma.user.create({
-    data: { name, email, phone: phone.slice(-10), passwordHash: await bcrypt.hash(password, 10), role: isAdmin ? "ADMIN" : "USER" },
+    data: { name, email, phone: phone.slice(-10), passwordHash: await bcrypt.hash(password, 10), role: isConfiguredAdmin(email) ? "ADMIN" : "USER" },
   });
   await createSession(user.id, user.role);
   return NextResponse.json({ ok: true });

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getUser } from "@/lib/auth";
-import LogoutButton from "./LogoutButton";
+import ProfileMenu from "./ProfileMenu";
 import ThemeToggle from "./ThemeToggle";
 
 export default async function Navbar() {
@@ -13,18 +13,7 @@ export default async function Navbar() {
         <nav className="nav-links" aria-label="Main">
           <Link href="/listings" className="hide-sm">Browse</Link>
           <ThemeToggle />
-          {user ? (
-            <>
-              {user.role === "ADMIN" && <Link href="/admin">Admin</Link>}
-              <Link href="/my-listings" className="hide-sm">My ads</Link>
-              <LogoutButton />
-            </>
-          ) : (
-            <>
-              <Link href="/login">Log in</Link>
-              <Link href="/register" className="hide-sm">Register</Link>
-            </>
-          )}
+          <ProfileMenu user={user} />
           <Link href="/post" className="btn mark" style={{ color: "#2b1d00", marginLeft: 6 }}>Post an ad</Link>
         </nav>
       </div>

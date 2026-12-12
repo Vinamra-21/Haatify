@@ -4,6 +4,11 @@ import { prisma } from "./db";
 
 const secret = new TextEncoder().encode(process.env.AUTH_SECRET || "dev-secret-change-me");
 
+export function isConfiguredAdmin(email: string) {
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  return Boolean(adminEmail) && adminEmail === email.trim().toLowerCase();
+}
+
 export async function createSession(uid: string, role: string) {
   const token = await new SignJWT({ uid, role })
     .setProtectedHeader({ alg: "HS256" })
