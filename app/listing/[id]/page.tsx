@@ -78,9 +78,13 @@ export default async function ListingPage({ params }: { params: { id: string } }
               <div><b>{l.user.name}</b><div className="meta">On Haatify since {new Date(l.user.createdAt).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}</div></div>
             </div>
             {l.status === "ACTIVE" && session?.uid !== l.userId && <ChatStartButton listingId={l.id} />}
-            <a className="btn wide" href={`tel:+91${l.user.phone}`}>Call +91 {l.user.phone}</a>
-            <a className="btn wide wa" href={`https://wa.me/91${l.user.phone}?text=${msg}`} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
-            <a className="btn wide ghost" href={`sms:+91${l.user.phone}?body=${msg}`}>Send SMS</a>
+            {session?.uid !== l.userId && (
+              <>
+                <a className="btn wide" href={`tel:+91${l.user.phone}`}>Call +91 {l.user.phone}</a>
+                <a className="btn wide wa" href={`https://wa.me/91${l.user.phone}?text=${msg}`} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
+                <a className="btn wide ghost" href={`sms:+91${l.user.phone}?body=${msg}`}>Send SMS</a>
+              </>
+            )}
           </div>
         </aside>
       </div>
