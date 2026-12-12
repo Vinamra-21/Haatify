@@ -15,7 +15,7 @@ The map uses OpenStreetMap tiles and reverse geocoding. Browser location access 
 
 ## Deploy on Vercel
 1. Push this folder to GitHub and import it in Vercel.
-2. Add env vars: `DATABASE_URL`, `AUTH_SECRET`, `ADMIN_EMAIL`, `REQUIRE_APPROVAL`, and `BLOB_ACCESS` matching the store's access mode.
+2. Add env vars: `DATABASE_URL`, `AUTH_SECRET`, `ADMIN_EMAIL`, `REQUIRE_APPROVAL`, and `BLOB_ACCESS` matching the store's access mode. For Prisma Postgres, set `DATABASE_URL_POOLED` to its pooled connection string; the app uses it for runtime queries while Prisma CLI schema commands continue using `DATABASE_URL`.
 3. In Vercel > Storage, create a **Blob** store with private or public access and connect it. Set `BLOB_ACCESS` to the same mode. Vercel OIDC credentials work when the store is connected; a `BLOB_READ_WRITE_TOKEN` also works.
 4. Before the first deploy, run `npm run db:push` once with `DATABASE_URL` set to create/update the database schema.
 5. Deploy. Vercel builds generate the Prisma Client and build the app without opening a schema-migration connection.
