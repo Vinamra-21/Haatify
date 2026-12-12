@@ -31,7 +31,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Navbar />
         <main>{children}</main>
         <footer className="footer">
-          <div className="wrap">Haatify is a local marketplace. Meet in public places and never pay before you see the item.</div>
+          <div className="wrap">
+            <p>Haatify is a local marketplace. Meet in public places and never pay before you see the item.</p>
+            <p className="copyright">&copy; {new Date().getFullYear()} Haatify. All rights reserved.</p>
+          </div>
         </footer>
       </body>
     </html>
