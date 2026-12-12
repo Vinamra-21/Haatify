@@ -1,8 +1,8 @@
 # Haatify: local classifieds marketplace (Next.js + PostgreSQL)
 
-Features: registration and login, post products or services with up to 5 photos, India-wide Country > State > City > Area
-selection, category page, city page, city + category page, search with price and sort filters, listing page with Call / WhatsApp / SMS
-contact, "My ads", and an admin panel (approve, hide, delete).
+Features: registration and login, post products or services with up to 5 photos, map/current-location picker with manual location fallback,
+category page, city page, city + category page, search with price and sort filters, listing page with approximate map and Call / WhatsApp / SMS
+contact, account display-name editing, "My ads", and an admin panel (approve, hide, delete).
 
 ## Run locally
 1. `npm install`
@@ -10,6 +10,8 @@ contact, "My ads", and an admin panel (approve, hide, delete).
 3. `npx prisma db push` then (optional) `npm run seed` for demo ads
 4. `npm run dev` and open http://localhost:3000
 5. Register with the email you set as `ADMIN_EMAIL` to get the admin panel at `/admin`. If that account already exists, log out and back in after setting `ADMIN_EMAIL` to grant it admin access.
+
+The map uses OpenStreetMap tiles and reverse geocoding. Browser location access requires permission and is available on localhost or HTTPS. Saved map pins are rounded to approximately 1 km for privacy. When using the public Nominatim geocoder, keep lookups occasional; provide `NOMINATIM_EMAIL` as a contact address if available.
 
 ## Deploy on Vercel
 1. Push this folder to GitHub and import it in Vercel.

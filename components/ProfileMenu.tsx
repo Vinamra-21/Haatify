@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import LogoutButton from "./LogoutButton";
 
 type ProfileUser = {
@@ -8,8 +11,22 @@ type ProfileUser = {
 };
 
 export default function ProfileMenu({ user }: { user: ProfileUser | null }) {
+  const menuRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    function closeOnOutsidePointer(event: PointerEvent) {
+      const menu = menuRef.current;
+      if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) {
+        menu.open = false;
+      }
+    }
+
+    document.addEventListener("pointerdown", closeOnOutsidePointer);
+    return () => document.removeEventListener("pointerdown", closeOnOutsidePointer);
+  }, []);
+
   return (
-    <details className="profile-menu">
+    <details ref={menuRef} className="profile-menu">
       <summary aria-label={user ? `Account menu for ${user.name}` : "Account menu"} title="Account">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" />
@@ -23,6 +40,7 @@ export default function ProfileMenu({ user }: { user: ProfileUser | null }) {
               <span>{user.email}</span>
               {user.role === "ADMIN" && <small>Administrator</small>}
             </div>
+            <Link href="/account">Edit name</Link>
             <Link href="/my-listings">My ads</Link>
             {user.role === "ADMIN" && <Link href="/admin">Admin panel</Link>}
             <LogoutButton />

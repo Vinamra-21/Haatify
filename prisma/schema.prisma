@@ -31,7 +31,7 @@ model User {
 
 model Listing {
   id          String   @id @default(cuid())
-  type        String   // PRODUCT | SERVICE
+  type        String // PRODUCT | SERVICE
   name        String
   detail      String
   category    String
@@ -40,6 +40,8 @@ model Listing {
   state       String
   city        String
   area        String
+  latitude    Float?
+  longitude   Float?
   price       Int
   images      String[]
   status      Status   @default(ACTIVE)

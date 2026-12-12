@@ -58,6 +58,19 @@ export default async function ListingPage({ params }: { params: { id: string } }
               <dt>Location</dt><dd>{l.area}, {l.city}, {l.state}, {l.country}</dd>
             </dl>
           </div>
+          {l.latitude !== null && l.longitude !== null && (
+            <div className="panel map-panel">
+              <h2>Approximate map location</h2>
+              <iframe
+                title={`Approximate location in ${l.city}`}
+                loading="lazy"
+                src={`https://www.openstreetmap.org/export/embed.html?bbox=${l.longitude - 0.01}%2C${l.latitude - 0.01}%2C${l.longitude + 0.01}%2C${l.latitude + 0.01}&layer=mapnik&marker=${l.latitude}%2C${l.longitude}`}
+              />
+              <a href={`https://www.openstreetmap.org/?mlat=${l.latitude}&mlon=${l.longitude}#map=15/${l.latitude}/${l.longitude}`} target="_blank" rel="noopener noreferrer">
+                Open larger map
+              </a>
+            </div>
+          )}
           <div className="panel seller">
             <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
               <div className="avatar" aria-hidden>{l.user.name[0]?.toUpperCase()}</div>

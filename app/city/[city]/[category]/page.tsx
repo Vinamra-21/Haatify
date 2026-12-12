@@ -1,15 +1,16 @@
 import { notFound } from "next/navigation";
 import ListingsView from "@/components/ListingsView";
-import { catBySlug, cityBySlug } from "@/lib/data";
+import { catBySlug } from "@/lib/data";
+import { resolveCityBySlug } from "@/lib/cities";
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({ params }: { params: { city: string; category: string } }) {
-  const c = cityBySlug(params.city), cat = catBySlug(params.category);
+export async function generateMetadata({ params }: { params: { city: string; category: string } }) {
+  const [c, cat] = await Promise.all([resolveCityBySlug(params.city), catBySlug(params.category)]);
   return { title: c && cat ? `${cat.name} in ${c.city}` : "Listings" };
 }
 
-export default function Page({ params, searchParams }: { params: { city: string; category: string }; searchParams: Record<string, string | undefined> }) {
-  const c = cityBySlug(params.city), cat = catBySlug(params.category);
+export default async function Page({ params, searchParams }: { params: { city: string; category: string }; searchParams: Record<string, string | undefined> }) {
+  const [c, cat] = await Promise.all([resolveCityBySlug(params.city), catBySlug(params.category)]);
   if (!c || !cat) notFound();
   return (
     <ListingsView

@@ -1,15 +1,16 @@
 import { notFound } from "next/navigation";
 import ListingsView from "@/components/ListingsView";
-import { CATEGORIES, cityBySlug, slugify } from "@/lib/data";
+import { CATEGORIES, slugify } from "@/lib/data";
+import { resolveCityBySlug } from "@/lib/cities";
 export const dynamic = "force-dynamic";
 
-export function generateMetadata({ params }: { params: { city: string } }) {
-  const c = cityBySlug(params.city);
+export async function generateMetadata({ params }: { params: { city: string } }) {
+  const c = await resolveCityBySlug(params.city);
   return { title: c ? `Ads in ${c.city}` : "City" };
 }
 
-export default function Page({ params, searchParams }: { params: { city: string }; searchParams: Record<string, string | undefined> }) {
-  const c = cityBySlug(params.city);
+export default async function Page({ params, searchParams }: { params: { city: string }; searchParams: Record<string, string | undefined> }) {
+  const c = await resolveCityBySlug(params.city);
   if (!c) notFound();
   return (
     <ListingsView

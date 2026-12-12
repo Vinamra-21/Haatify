@@ -1,25 +1,38 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CATEGORIES, COUNTRY, LOCATIONS } from "@/lib/data";
+import { CATEGORIES, COUNTRY } from "@/lib/data";
+import LocationPicker, { type ListingLocation } from "./LocationPicker";
 
 export default function PostForm() {
   const router = useRouter();
   const [cat, setCat] = useState("");
   const [state, setState] = useState("");
   const [city, setCity] = useState("");
+  const [area, setArea] = useState("");
+  const [coordinates, setCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [manualLocation, setManualLocation] = useState(false);
   const [previews, setPreviews] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const subs = useMemo(() => CATEGORIES.find((c) => c.name === cat)?.subs ?? [], [cat]);
-  const cities = state ? Object.keys(LOCATIONS[state]) : [];
-  const areas = state && city ? LOCATIONS[state][city] : [];
+  const subs = CATEGORIES.find((c) => c.name === cat)?.subs ?? [];
+
+  function applyLocation(location: ListingLocation) {
+    setState(location.state);
+    setCity(location.city);
+    setArea(location.area);
+    setCoordinates({ latitude: location.latitude, longitude: location.longitude });
+  }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setBusy(true);
     setError("");
+    if (!state.trim() || !city.trim() || !area.trim()) {
+      setError("Choose a location on the map or enter the state, city and area manually.");
+      return;
+    }
+    setBusy(true);
     const res = await fetch("/api/listings", { method: "POST", body: new FormData(e.currentTarget) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -63,24 +76,25 @@ export default function PostForm() {
 
       <div className="row2">
         <div className="field"><label htmlFor="country">Country</label><input id="country" value={COUNTRY} readOnly /></div>
-        <div className="field"><label htmlFor="state">State</label>
-          <select id="state" name="state" value={state} onChange={(e) => { setState(e.target.value); setCity(""); }} required>
-            <option value="">Select state</option>
-            {Object.keys(LOCATIONS).map((s) => <option key={s}>{s}</option>)}
-          </select></div>
+        <div className="field"><label>Location</label><span className="location-summary">{area && city ? `${area}, ${city}${state ? `, ${state}` : ""}` : "Choose a map pin or enter location manually"}</span></div>
       </div>
-      <div className="row2">
-        <div className="field"><label htmlFor="city">City</label>
-          <select id="city" name="city" value={city} onChange={(e) => setCity(e.target.value)} disabled={!state} required>
-            <option value="">Select city</option>
-            {cities.map((c) => <option key={c}>{c}</option>)}
-          </select></div>
-        <div className="field"><label htmlFor="area">Area</label>
-          <select id="area" name="area" disabled={!city} required>
-            <option value="">Select area</option>
-            {areas.map((a) => <option key={a}>{a}</option>)}
-          </select></div>
+      <div className="field">
+        <label>Pin your location</label>
+        <LocationPicker onSelect={applyLocation} />
+        <input type="hidden" name="state" value={state} />
+        <input type="hidden" name="city" value={city} />
+        <input type="hidden" name="area" value={area} />
+        <input type="hidden" name="latitude" value={coordinates?.latitude ?? ""} />
+        <input type="hidden" name="longitude" value={coordinates?.longitude ?? ""} />
       </div>
+      <details className="manual-location" onToggle={(e) => setManualLocation(e.currentTarget.open)}>
+        <summary>Enter location manually instead</summary>
+        <div className="row2">
+          <div className="field"><label htmlFor="manual-state">State</label><input id="manual-state" value={state} onChange={(e) => { setState(e.target.value); setCoordinates(null); }} maxLength={100} required={manualLocation} /></div>
+          <div className="field"><label htmlFor="manual-city">City</label><input id="manual-city" value={city} onChange={(e) => { setCity(e.target.value); setCoordinates(null); }} maxLength={100} required={manualLocation} /></div>
+        </div>
+        <div className="field"><label htmlFor="manual-area">Area</label><input id="manual-area" value={area} onChange={(e) => { setArea(e.target.value); setCoordinates(null); }} maxLength={100} required={manualLocation} /></div>
+      </details>
 
       <div className="field"><label htmlFor="price">Price (₹, enter 0 if negotiable)</label><input id="price" name="price" type="number" min={0} inputMode="numeric" required /></div>
 
