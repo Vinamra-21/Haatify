@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { catByName, COUNTRY } from "@/lib/data";
-import { saveImage, MAX_IMAGES } from "@/lib/upload";
+import { ImageStorageError, saveImage, MAX_IMAGES } from "@/lib/upload";
 
 export async function POST(req: Request) {
   const session = await getSession();
@@ -39,7 +39,8 @@ export async function POST(req: Request) {
   try {
     images = await Promise.all(files.map(saveImage));
   } catch (e) {
-    return NextResponse.json({ error: (e as Error).message }, { status: 400 });
+    const status = e instanceof ImageStorageError ? 503 : 400;
+    return NextResponse.json({ error: e instanceof Error ? e.message : "Could not save uploaded photos" }, { status });
   }
 
   const needsApproval = process.env.REQUIRE_APPROVAL === "true" && session.role !== "ADMIN";
