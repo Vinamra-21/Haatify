@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ALL_CITIES, CATEGORIES, catByName } from "@/lib/data";
+import { CATEGORIES, catByName } from "@/lib/data";
 import { searchListings, type Filters } from "@/lib/listings";
 import ListingCard from "./ListingCard";
+import BrowseLocationField from "./BrowseLocationField";
 
 type Props = {
   title: string;
@@ -46,11 +47,9 @@ export default async function ListingsView({ title, crumbs, basePath, fixed, sea
         <form className="panel filters" action={basePath} method="get">
           <div className="field"><label htmlFor="q">Search</label><input id="q" name="q" defaultValue={sp.q} placeholder="What are you looking for?" /></div>
           {!fixed.city && (
-            <div className="field"><label htmlFor="city">City</label>
-              <select id="city" name="city" defaultValue={city || ""}>
-                <option value="">All India</option>
-                {ALL_CITIES.map((c) => <option key={c.slug} value={c.city}>{c.city}</option>)}
-              </select></div>
+            <div className="field"><label htmlFor="browse-city">City</label>
+              <BrowseLocationField id="browse-city" defaultValue={city || ""} />
+            </div>
           )}
           {!fixed.category && (
             <div className="field"><label htmlFor="category">Category</label>

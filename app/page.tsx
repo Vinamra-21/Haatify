@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { ALL_CITIES, CATEGORIES, slugify } from "@/lib/data";
 import ListingCard from "@/components/ListingCard";
+import BrowseLocationField from "@/components/BrowseLocationField";
 
 export const dynamic = "force-dynamic";
 
@@ -15,10 +16,7 @@ export default async function Home() {
           <p>Post a free ad in minutes. Find phones, flats, cars and local services from people nearby.</p>
           <form className="search" action="/listings" role="search">
             <input name="q" placeholder="Search for anything" aria-label="Search" />
-            <select name="city" aria-label="City" defaultValue="">
-              <option value="">All India</option>
-              {ALL_CITIES.map((c) => <option key={c.slug} value={c.city}>{c.city}</option>)}
-            </select>
+            <BrowseLocationField id="home-city" />
             <button className="btn">Search</button>
           </form>
         </div>
