@@ -91,7 +91,7 @@ img { max-width: 100%; display: block; }
 .card { background: var(--card); border-radius: var(--r-md); border: 1px solid var(--line); overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .2s; }
 .card:hover { box-shadow: 0 10px 28px rgba(15,26,46,.12); }
 .card .ph { aspect-ratio: 4/3; background: var(--brand-soft); display: grid; place-items: center; font-size: 48px; position: relative; overflow: hidden; }
-.card .ph img { width: 100%; height: 100%; object-fit: contain; object-position: center; background: var(--brand-soft); }
+.card .ph img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; object-position: center; background: var(--brand-soft); }
 .badge { position: absolute; top: 10px; left: 10px; background: rgba(15,26,46,.85); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
 .card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; }
 .price { font: 800 20px var(--font-head), sans-serif; }
@@ -119,12 +119,12 @@ img { max-width: 100%; display: block; }
 
 /* detail */
 .detail { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; padding: 20px 0 56px; align-items: start; }
-.gallery .main { aspect-ratio: 4/3; background: var(--brand-soft); border-radius: var(--r-lg); overflow: hidden; display: grid; place-items: center; font-size: 80px; }
-.gallery .main img { width: 100%; height: 100%; object-fit: contain; object-position: center; background: var(--brand-soft); }
+.gallery .main { position: relative; aspect-ratio: 4/3; background: var(--brand-soft); border-radius: var(--r-lg); overflow: hidden; display: grid; place-items: center; font-size: 80px; }
+.gallery .main img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; object-position: center; background: var(--brand-soft); }
 .thumbs { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-.thumbs button { width: 72px; height: 56px; border-radius: var(--r-sm); overflow: hidden; border: 2px solid transparent; padding: 0; cursor: pointer; background: none; }
+.thumbs button { position: relative; width: 72px; height: 56px; border-radius: var(--r-sm); overflow: hidden; border: 2px solid transparent; padding: 0; cursor: pointer; background: none; }
 .thumbs button.on { border-color: var(--brand); }
-.thumbs img { width: 100%; height: 100%; object-fit: contain; background: var(--brand-soft); }
+.thumbs img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; background: var(--brand-soft); }
 .detail h1 { font-size: 30px; margin: 4px 0 8px; }
 .detail .price { font-size: 32px; }
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; margin-top: 12px; font-size: 15px; }
@@ -200,7 +200,7 @@ img { max-width: 100%; display: block; }
 .stat b { font: 800 30px var(--font-head), sans-serif; display: block; }
 .scroll-x { overflow-x: auto; }
 .footer { border-top: 1px solid var(--line); background: var(--card); padding: 28px 0; color: var(--muted); font-size: 14px; }
-.copyright { margin-top: 10px; font-size: 12px; }
+.copyright { margin-top: 10px; font-size: 12px; text-align: center; }
 
 @media (max-width: 860px) {
   .layout, .detail { grid-template-columns: 1fr; }
