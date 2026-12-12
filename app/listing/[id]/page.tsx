@@ -26,7 +26,7 @@ export default async function ListingPage({ params }: { params: { id: string } }
   });
   const cat = catByName(l.category);
   const citySlug = slugify(l.city), catSlug = slugify(l.category);
-  const msg = encodeURIComponent(`Hi, I saw your ad "${l.name}" on Haat. Is it still available?`);
+  const msg = encodeURIComponent(`Hi, I saw your ad "${l.name}" on Haatify. Is it still available?`);
 
   return (
     <div className="wrap">
@@ -61,7 +61,7 @@ export default async function ListingPage({ params }: { params: { id: string } }
           <div className="panel seller">
             <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
               <div className="avatar" aria-hidden>{l.user.name[0]?.toUpperCase()}</div>
-              <div><b>{l.user.name}</b><div className="meta">On Haat since {new Date(l.user.createdAt).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}</div></div>
+              <div><b>{l.user.name}</b><div className="meta">On Haatify since {new Date(l.user.createdAt).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}</div></div>
             </div>
             <a className="btn wide" href={`tel:+91${l.user.phone}`}>Call +91 {l.user.phone}</a>
             <a className="btn wide wa" href={`https://wa.me/91${l.user.phone}?text=${msg}`} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>

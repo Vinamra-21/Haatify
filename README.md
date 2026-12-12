@@ -1,4 +1,4 @@
-# Haat: local classifieds marketplace (Next.js + PostgreSQL)
+# Haatify: local classifieds marketplace (Next.js + PostgreSQL)
 
 Features: registration and login, post products or services with up to 5 photos, India-wide Country > State > City > Area
 selection, category page, city page, city + category page, search with price and sort filters, listing page with Call / WhatsApp / SMS

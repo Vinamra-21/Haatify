@@ -5,9 +5,9 @@ const prisma = new PrismaClient();
 
 async function main() {
   const user = await prisma.user.upsert({
-    where: { email: "demo@haat.local" },
+    where: { email: "demo@haatify.local" },
     update: {},
-    create: { name: "Demo Seller", email: "demo@haat.local", phone: "9876543210", passwordHash: await bcrypt.hash("demo12345", 10) },
+    create: { name: "Demo Seller", email: "demo@haatify.local", phone: "9876543210", passwordHash: await bcrypt.hash("demo12345", 10) },
   });
   const seed = [
     ["PRODUCT", "iPhone 13, 128 GB, excellent condition", "Single owner, battery health 91%. Box and charger included.", "Mobiles", "Mobile Phones", "Delhi", "Delhi", "Dwarka", 38000],
@@ -24,7 +24,7 @@ async function main() {
       data: { type, name, detail, category, subcategory, state, city, area, price, userId: user.id, images: [`https://picsum.photos/seed/${encodeURIComponent(name.slice(0, 12))}/800/600`] },
     });
   }
-  console.log("Seeded demo seller (demo@haat.local / demo12345) and 8 listings");
+  console.log("Seeded demo seller (demo@haatify.local / demo12345) and 8 listings");
 }
 
 main().finally(() => prisma.$disconnect());

@@ -1,16 +1,18 @@
 import Link from "next/link";
 import { getUser } from "@/lib/auth";
 import LogoutButton from "./LogoutButton";
+import ThemeToggle from "./ThemeToggle";
 
 export default async function Navbar() {
   const user = await getUser();
   return (
     <header className="nav">
       <div className="wrap">
-        <Link href="/" className="logo">Haat<b>.</b></Link>
+        <Link href="/" className="logo">Haatify<b>.</b></Link>
         <div className="grow" />
         <nav className="nav-links" aria-label="Main">
           <Link href="/listings" className="hide-sm">Browse</Link>
+          <ThemeToggle />
           {user ? (
             <>
               {user.role === "ADMIN" && <Link href="/admin">Admin</Link>}
