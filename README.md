@@ -9,7 +9,7 @@ contact, account display-name editing, "My ads", and an admin panel (approve, hi
 2. Create a free PostgreSQL database (Neon, Supabase or Vercel Postgres). Copy `.env.example` to `.env` and fill it in.
 3. `npx prisma db push` then (optional) `npm run seed` for demo ads
 4. `npm run dev` and open http://localhost:3000
-5. Register with the email you set as `ADMIN_EMAIL` to get the admin panel at `/admin`. If that account already exists, log out and back in after setting `ADMIN_EMAIL` to grant it admin access.
+5. Register with the email you set as `ADMIN_EMAIL` to get admin access. Sign in at `/admin/login`; unauthenticated visits to `/admin` redirect there. If the account already exists, log out and back in after setting `ADMIN_EMAIL` to grant it admin access.
 
 The map uses OpenStreetMap tiles and reverse geocoding. Browser location access requires permission and is available on localhost or HTTPS. Saved map pins are rounded to approximately 1 km for privacy. When using the public Nominatim geocoder, keep lookups occasional; provide `NOMINATIM_EMAIL` as a contact address if available.
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { formatPrice, timeAgo } from "@/lib/data";
@@ -9,7 +9,8 @@ export const dynamic = "force-dynamic";
 
 export default async function Page({ searchParams }: { searchParams: { status?: string } }) {
   const user = await getUser();
-  if (!user || user.role !== "ADMIN") notFound();
+  if (!user) redirect("/admin/login?next=/admin");
+  if (user.role !== "ADMIN") notFound();
   const status = ["PENDING", "ACTIVE", "HIDDEN"].includes(searchParams.status || "") ? (searchParams.status as "PENDING" | "ACTIVE" | "HIDDEN") : undefined;
   const [items, users, active, pending, hidden] = await Promise.all([
     prisma.listing.findMany({ where: status ? { status } : {}, orderBy: { createdAt: "desc" }, take: 200, include: { user: { select: { name: true, phone: true } } } }),

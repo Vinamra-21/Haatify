@@ -1,3 +1,4 @@
+import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { prisma } from "./db";
@@ -7,6 +8,23 @@ const secret = new TextEncoder().encode(process.env.AUTH_SECRET || "dev-secret-c
 export function isConfiguredAdmin(email: string) {
   const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   return Boolean(adminEmail) && adminEmail === email.trim().toLowerCase();
+}
+
+export async function authenticateUser(email: string, password: string, adminOnly = false) {
+  const user = await prisma.user.findUnique({ where: { email } });
+  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+    return { ok: false as const, status: 401 as const, error: "Email or password is incorrect" };
+  }
+
+  const role = isConfiguredAdmin(email) && user.role !== "ADMIN"
+    ? (await prisma.user.update({ where: { id: user.id }, data: { role: "ADMIN" } })).role
+    : user.role;
+  if (adminOnly && role !== "ADMIN") {
+    return { ok: false as const, status: 403 as const, error: "This account does not have admin access" };
+  }
+
+  await createSession(user.id, role);
+  return { ok: true as const };
 }
 
 export async function createSession(uid: string, role: string) {
