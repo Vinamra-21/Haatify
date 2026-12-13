@@ -16,9 +16,13 @@ export default function AuthForm({ mode, next, adminOnly = false }: { mode: "log
     const body = Object.fromEntries(new FormData(e.currentTarget));
     const endpoint = adminOnly ? "/api/admin/login" : `/api/auth/${mode}`;
     const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const data = await res.json().catch(() => ({}));
+    const data = await res.json().catch(() => ({})) as { error?: string; admin?: boolean };
     setBusy(false);
     if (!res.ok) return setError(data.error || "Something went wrong. Try again.");
+    if (isReg && data.admin) {
+      router.push("/admin/login");
+      return;
+    }
     const destination = adminOnly
       ? next?.startsWith("/admin") ? next : "/admin"
       : next && next.startsWith("/") && !next.startsWith("//") ? next : "/";

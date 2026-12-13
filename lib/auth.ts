@@ -22,6 +22,9 @@ export async function authenticateUser(email: string, password: string, adminOnl
   if (adminOnly && role !== "ADMIN") {
     return { ok: false as const, status: 403 as const, error: "This account does not have admin access" };
   }
+  if (!adminOnly && role === "ADMIN") {
+    return { ok: false as const, status: 403 as const, error: "Administrator accounts must sign in at /admin/login" };
+  }
 
   await createSession(user.id, role);
   return { ok: true as const };
