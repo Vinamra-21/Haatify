@@ -1,26 +1,49 @@
 # Haatify
 
-Haatify is a local marketplace for buying, selling, and finding services across India. It is built with Next.js, TypeScript, PostgreSQL, and Prisma.
+**A location-aware marketplace to buy, sell, and find services across India.**
 
-## Features
+Haatify is a full-stack marketplace built with Next.js, TypeScript, PostgreSQL, and Prisma. Visitors can browse listings without an account; registered users can publish and manage ads, contact sellers, and chat.
 
-- Register and sign in with a name, email, Indian mobile number, and password.
-- Post product or service ads with category, subcategory, price, location, and up to five photos.
-- Use a map pin, device location, or manual entry when setting an ad's location.
-- Find listings by keyword, city, category, subcategory, listing type, price range, and sort order.
-- Browse category, city, city/category, and individual listing pages.
-- Contact sellers by call, WhatsApp, SMS, or text chat. Contact actions are hidden from the owner of the ad.
-- View, edit, and delete your ads from **My ads**.
-- Use the admin panel to review, approve, hide, or delete ads and view user/listing counts.
-- Switch between light and dark themes; the preference is saved in the browser.
+## Contents
 
-## Requirements
+- [Highlights](#highlights)
+- [Technology](#technology)
+- [Run locally](#run-locally)
+- [Configuration](#configuration)
+- [Admin access](#admin-access)
+- [Deploy to Vercel](#deploy-to-vercel)
+- [Routes](#routes)
+- [Operational notes](#operational-notes)
+- [Project structure](#project-structure)
+
+## Highlights
+
+- **Listings:** Post products or services with category, subcategory, price, location, details, and up to five photos. Owners can edit or delete their ads.
+- **Search and discovery:** Filter by keyword, city, category, subcategory, product/service type, and price; sort by newest or price. Results are paginated.
+- **Location:** Use a map pin, device location, or manual entry when posting. Browse by a selected city or use your current location to find ads in that city.
+- **Seller contact:** Buyers can call, WhatsApp, SMS, or start an in-app text chat. Contact actions are hidden from the owner on their own listing.
+- **Account and moderation:** Edit your display name, manage your ads, and use the admin panel to approve, hide, or delete listings.
+- **Appearance:** Light and dark themes with a saved browser preference.
+
+## Technology
+
+| Area | Implementation |
+| --- | --- |
+| Web application | Next.js 14 App Router, React 18, TypeScript |
+| Data and persistence | PostgreSQL, Prisma |
+| Authentication | Signed sessions, `jose`, and `bcryptjs` |
+| Maps and geocoding | Leaflet, OpenStreetMap, Nominatim |
+| Photo storage | Local files in development; Vercel Blob in production |
+
+## Run locally
+
+### Prerequisites
 
 - Node.js 18.18 or newer (Node 20 LTS recommended)
 - npm
 - A PostgreSQL database
 
-## Run locally
+### Setup
 
 1. Install dependencies:
 
@@ -28,21 +51,21 @@ Haatify is a local marketplace for buying, selling, and finding services across 
    npm install
    ```
 
-2. Create your local environment file:
+2. Create your environment file:
 
    ```bash
    cp .env.example .env
    ```
 
-   Set `DATABASE_URL` to your PostgreSQL connection string. Generate a strong `AUTH_SECRET` with:
+   Set `DATABASE_URL` to your PostgreSQL connection string and choose an `ADMIN_EMAIL`. Generate a strong session secret:
 
    ```bash
    openssl rand -base64 32
    ```
 
-   Set `ADMIN_EMAIL` to the email address that should have admin access. Review the other settings in `.env` as needed.
+   Put the generated value in `AUTH_SECRET` in `.env`.
 
-3. Create or update the database schema:
+3. Apply the Prisma schema:
 
    ```bash
    npm run db:push
@@ -54,7 +77,7 @@ Haatify is a local marketplace for buying, selling, and finding services across 
    npm run seed
    ```
 
-   This creates a demo seller (`demo@haatify.local`, password `demo12345`) and eight sample ads. The seed script adds the ads again each time it runs, so run it once per database. Do not use the demo account or password in production.
+   This creates eight sample ads and a demo seller account: `demo@haatify.local` / `demo12345`. The script adds the ads again every time it runs; use it once per database and never use the demo credentials in production.
 
 5. Start the development server:
 
@@ -62,116 +85,122 @@ Haatify is a local marketplace for buying, selling, and finding services across 
    npm run dev
    ```
 
-   Open [http://localhost:3000](http://localhost:3000).
+   Visit [http://localhost:3000](http://localhost:3000).
 
-### Admin account setup
+## Configuration
 
-Set `ADMIN_EMAIL` before creating the account. Register with that email at `/register`; the account is created with the administrator role and the page sends you to `/admin/login` to sign in. Existing accounts matching `ADMIN_EMAIL` are promoted when they sign in at `/admin/login`.
+Copy `.env.example` to `.env` for local development. Configure these values for your environment:
 
-Administrators must use **`/admin/login`**. The regular `/login` endpoint rejects admin accounts. The admin panel is at `/admin`.
-
-## Environment variables
-
-| Variable | Purpose |
+| Variable | Description |
 | --- | --- |
-| `DATABASE_URL` | PostgreSQL URL used by Prisma CLI commands such as `npm run db:push`. Required. |
-| `DATABASE_URL_POOLED` | Optional pooled URL used by the app for runtime database queries. Recommended for serverless deployments. |
-| `AUTH_SECRET` | Secret used to sign login sessions. Use a long, random value; never use the example value in production. |
+| `DATABASE_URL` | PostgreSQL connection used by Prisma CLI commands, including `db:push`. Required. |
+| `DATABASE_URL_POOLED` | Optional pooled URL for application database traffic; recommended for serverless deployments. |
+| `AUTH_SECRET` | Random secret used to sign sessions. Use a unique value in production. |
 | `ADMIN_EMAIL` | Email address granted administrator access. |
-| `REQUIRE_APPROVAL` | Set to `"true"` to hold new non-admin ads for approval; otherwise they go live immediately. |
-| `BLOB_ACCESS` | Blob access mode: `"private"` or `"public"`. Must match the Vercel Blob store. |
-| `BLOB_READ_WRITE_TOKEN` | Optional Vercel Blob token. Not needed when using the connected Vercel Blob store with OIDC. |
-| `BLOB_STORE_ID` | Vercel Blob store ID when using Vercel OIDC credentials. Vercel provides `VERCEL_OIDC_TOKEN` to the deployment. |
-| `NOMINATIM_EMAIL` | Optional contact email sent with public OpenStreetMap Nominatim reverse-geocoding requests. |
+| `REQUIRE_APPROVAL` | Set to `"true"` to hold new non-admin ads for approval. Otherwise, new ads go live immediately. |
+| `BLOB_ACCESS` | Vercel Blob access mode: `"private"` or `"public"`. Must match the store configuration. |
+| `BLOB_READ_WRITE_TOKEN` | Optional Blob credential when not using Vercel OIDC. |
+| `BLOB_STORE_ID` | Blob store ID used with Vercel OIDC; the deployment provides `VERCEL_OIDC_TOKEN`. |
+| `NOMINATIM_EMAIL` | Optional contact email for reverse-geocoding requests to Nominatim. |
 
-Never commit `.env` or paste database, authentication, or Blob credentials into source control.
+Keep `.env` and all credentials out of source control.
 
-## Database and Prisma
+### Admin access
 
-The Prisma schema is in `prisma/schema.prisma`. After changing it, apply the schema with:
+Set `ADMIN_EMAIL` before registering the administrator account. Register with that email at `/register`; Haatify creates the account with the admin role and directs you to `/admin/login` to sign in. Existing accounts matching `ADMIN_EMAIL` are promoted when they sign in through `/admin/login`.
 
-```bash
-npm run db:push
-```
+Admin accounts cannot sign in through the regular `/login` flow. Use `/admin/login` for administrator access; the moderation dashboard is at `/admin`.
 
-The production build runs `prisma generate && next build`; it deliberately does **not** run `db push`. Apply schema changes separately, rather than opening a migration connection on every Vercel build.
-
-For Prisma Postgres on Vercel, keep `DATABASE_URL` as the direct connection string for Prisma CLI/schema commands, and set `DATABASE_URL_POOLED` to the pooled connection string for app traffic. The runtime prefers the pooled URL when it is set. For other database providers, use their recommended pooled URL for runtime traffic if applicable.
-
-## Photos and Vercel Blob
-
-Listings accept up to five JPEG, PNG, or WebP images, each no larger than 5 MB.
-
-- In local development, uploads are stored under `public/uploads` if Blob credentials are not configured.
-- In production, Blob storage is required; the app does not fall back to the read-only deployment filesystem.
-- For Vercel, create and connect a Blob store, then set `BLOB_ACCESS` to the store's access mode. Use the connected store with Vercel OIDC or provide `BLOB_READ_WRITE_TOKEN`.
-- Private Blob images are served through an app route. Active listing images are viewable by visitors; images for pending or hidden listings require the owner or an administrator to be signed in.
-
-Photo uploads are not moderated. Review images and descriptions before making an ad public.
-
-## Maps and location
-
-Maps use OpenStreetMap tiles and the public Nominatim reverse-geocoding service. The browser only requests device location after the user selects **Use my current location**. Browser geolocation requires permission and a secure context: localhost during development or HTTPS in production.
-
-Saved map coordinates are rounded to two decimal places (approximately 1 km in India) for privacy. When browsing, current location filters by the detected **city**; it does not calculate distance or search within a radius. The bundled state, city, and area choices are sample data in `lib/data.ts`; add locations there as needed.
-
-Please use public Nominatim lookups occasionally and provide `NOMINATIM_EMAIL` if you have a contact address.
-
-## Routes
-
-| Route | Purpose |
-| --- | --- |
-| `/` | Home, keyword/city search, categories, popular cities, and recent ads |
-| `/listings` | Browse all ads and use filters |
-| `/category/[category]` | Browse a category |
-| `/city/[city]` | Browse a city |
-| `/city/[city]/[category]` | Browse a category in a city |
-| `/listing/[id]` | Listing details, photos, map, and seller contact/chat |
-| `/register`, `/login` | User registration and regular sign-in |
-| `/admin/login`, `/admin` | Administrator sign-in and moderation panel |
-| `/post` | Create an ad |
-| `/my-listings` | View, edit, or delete your ads |
-| `/account` | Change your display name |
-| `/messages` | Chat inbox |
-
-In-app chat is text-only, limited to 2,000 characters per message, and refreshes periodically while the conversation is open. It is available to the buyer and listing owner; it does not support image attachments or real-time push notifications.
+Set `REQUIRE_APPROVAL="true"` to send new non-admin listings to the pending queue. Admin-created listings go live immediately.
 
 ## Deploy to Vercel
 
 1. Push the project to a Git provider and import it into Vercel.
-2. Add the environment variables from the table above. For Prisma Postgres, set both the direct `DATABASE_URL` and pooled `DATABASE_URL_POOLED`.
-3. Connect a Vercel Blob store and set `BLOB_ACCESS` to match its private or public setting. Ensure the deployment has OIDC credentials or a `BLOB_READ_WRITE_TOKEN`.
-4. Before the first deployment, apply the schema from a trusted environment with the direct `DATABASE_URL`:
+2. Add the environment variables from [Configuration](#configuration). For Prisma Postgres, set both the direct `DATABASE_URL` and pooled `DATABASE_URL_POOLED`.
+3. Create and connect a Vercel Blob store. Set `BLOB_ACCESS` to the store's access mode, and make Blob credentials available through Vercel OIDC or `BLOB_READ_WRITE_TOKEN`.
+4. Before the first deployment, apply the schema using the direct database URL:
 
    ```bash
    npm run db:push
    ```
 
-   Repeat this step when you intentionally change the Prisma schema; it is not part of the production build.
+   Apply this separately again when you intentionally change the Prisma schema. The production build does not push schema changes.
 
-5. Deploy. The build generates Prisma Client and builds Next.js.
+5. Deploy. The build runs `prisma generate && next build`.
 
-## Troubleshooting
+### Database connections
 
-- **Too many database connections:** Configure `DATABASE_URL_POOLED` for runtime traffic. Do not add `prisma db push` to the build command; run it separately when applying schema changes.
-- **Photo upload errors or read-only filesystem errors:** Confirm the Blob store is connected, credentials are available to the deployment, and `BLOB_ACCESS` matches the store. Production uploads do not use local disk.
-- **Current location does not work:** Allow location access in the browser and use localhost or HTTPS. You can still enter a city or listing location manually.
-- **A listing is not public:** Check its status in **My ads**. If `REQUIRE_APPROVAL="true"`, an administrator must approve it.
+The app uses `DATABASE_URL_POOLED` for runtime queries when it is set, falling back to `DATABASE_URL`. Prisma CLI commands use `DATABASE_URL` from `prisma/schema.prisma`. For Prisma Postgres on Vercel, keep the direct URL in `DATABASE_URL` and use the pooled URL in `DATABASE_URL_POOLED`. Do not run `prisma db push` as part of every deployment build.
+
+## Routes
+
+| Route | Description |
+| --- | --- |
+| `/` | Home page, keyword/city search, categories, popular cities, and recent listings |
+| `/listings` | Browse and filter all listings |
+| `/category/[category]` | Listings in a category |
+| `/city/[city]` | Listings in a city |
+| `/city/[city]/[category]` | Listings in a city and category |
+| `/listing/[id]` | Listing details, photo gallery, approximate map, and seller contact |
+| `/register`, `/login` | User registration and regular sign-in |
+| `/admin/login`, `/admin` | Admin sign-in and moderation dashboard |
+| `/post` | Create a listing |
+| `/my-listings` | Manage your ads |
+| `/my-listings/[id]/edit` | Edit one of your ads |
+| `/account` | Update your display name |
+| `/messages`, `/messages/[id]` | Chat inbox and conversation |
+
+## Operational notes
+
+### Photos
+
+Listings support up to five JPEG, PNG, or WebP photos, each up to 5 MB. Without Blob credentials, development uploads are stored in `public/uploads`. Production uploads require Vercel Blob; the app does not fall back to the read-only deployment filesystem.
+
+Private Blob images for active listings can be viewed by visitors. Images on pending or hidden listings require the owner or an administrator to be signed in. Listing photos are not moderated.
+
+### Maps and location privacy
+
+Map tiles and address lookup use OpenStreetMap services. Browser location access is requested only after the user selects the location button, and requires permission plus a secure context: localhost or HTTPS. Saved coordinates are rounded to two decimal places (approximately 1 km in India).
+
+Browsing with current location filters by city; it does not calculate distance or search within a radius. The states, cities, and areas in `lib/data.ts` are sample data and can be extended.
+
+Please keep public Nominatim lookups occasional. Set `NOMINATIM_EMAIL` if you have a contact address.
+
+### In-app chat
+
+Chat is text-only, accepts messages up to 2,000 characters, and refreshes periodically while a conversation is open. It is available to the buyer and listing owner; it does not support attachments or real-time push notifications.
+
+### Common issues
+
+- **Database connection limits:** Use `DATABASE_URL_POOLED` for runtime traffic and apply schema changes separately with `npm run db:push`.
+- **Photo upload or read-only filesystem errors:** Confirm the Blob store is connected, credentials are available to the deployment, and `BLOB_ACCESS` matches the store.
+- **Location unavailable:** Allow browser location access and use localhost or HTTPS. Manual location entry is also available.
+- **Listing is not public:** Check its status in **My ads**. If approval is required, an administrator must approve it.
+
+## Project structure
+
+```text
+app/          Pages, route handlers, and global styles
+components/   Forms, listing cards, maps, chat, and navigation
+lib/           Authentication, database, listing, location, and upload helpers
+prisma/        Database schema and optional demo seed
+public/        Static assets and local development uploads
+```
 
 ## Useful commands
 
 ```bash
 npm run dev          # Start the development server
-npx tsc --noEmit     # Type-check the project
-npm run db:push      # Apply the Prisma schema to the configured database
+npx tsc --noEmit     # Type-check
+npm run db:push      # Apply the Prisma schema
 npm run seed         # Add demo data (run once per database)
 npm run build        # Generate Prisma Client and build the app
-npm start            # Run the production build locally
+npm start            # Serve a production build locally
 ```
 
 ## Customization
 
-- Categories, states, cities, and sample areas: `lib/data.ts`
-- Theme, layout, and responsive styles: `app/globals.css`
+- Categories and sample locations: `lib/data.ts`
+- Theme and responsive styling: `app/globals.css`
 - Database models: `prisma/schema.prisma`
-- Demo listings: `prisma/seed.ts`
+- Demo data: `prisma/seed.ts`
